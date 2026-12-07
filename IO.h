@@ -26,6 +26,13 @@
 
 #include <vector>
 
+#if (defined(MODE_NXDN) && defined(USE_NXDN_BOXCAR)) || (defined(MODE_DPMR) && defined(USE_DPMR_BOXCAR))
+#define USE_6K25_BOXCAR_FILTER
+#endif
+#if (defined(MODE_NXDN) && !defined(USE_NXDN_BOXCAR)) || (defined(MODE_DPMR) && !defined(USE_DPMR_BOXCAR))
+#define USE_6K25_RRC_FILTER
+#endif
+
 class ISDRDevice;
 
 struct TXSample {
@@ -94,16 +101,20 @@ private:
   q15_t                m_boxcar5State[30U];        // NoTaps + BlockSize - 1,  6 + 20 - 1 plus some spare
 #endif
 
-#if defined(MODE_NXDN)
-#if defined(USE_NXDN_BOXCAR)
+#if defined(USE_6K25_BOXCAR_FILTER)
   arm_fir_instance_q15 m_boxcar10Filter;
   q15_t                m_boxcar10State[40U];      // NoTaps + BlockSize - 1, 10 + 20 - 1 plus some spare
-#else
+#endif
+
+#if defined(USE_6K25_RRC_FILTER)
   arm_fir_instance_q15 m_nxdnFilter;
   arm_fir_instance_q15 m_nxdnISincFilter;
   q15_t                m_nxdnState[110U];         // NoTaps + BlockSize - 1, 82 + 20 - 1 plus some spare
   q15_t                m_nxdnISincState[60U];     // NoTaps + BlockSize - 1, 32 + 20 - 1 plus some spare
 #endif
+
+#if defined(MODE_NXDN) || defined(MODE_DPMR)
+  void process6K25(q15_t* samples, uint16_t* rssi, bool nxdn, bool dpmr);
 #endif
 
   float                m_power;

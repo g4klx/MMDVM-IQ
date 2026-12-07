@@ -176,6 +176,15 @@
     <ClInclude Include="SDRSoapy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="DPMRDefines.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DPMRRX.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DPMRTX.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CWIdTX.cpp">
@@ -299,6 +308,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="SDRSoapy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPMRRX.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DPMRTX.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

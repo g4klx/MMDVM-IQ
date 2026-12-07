@@ -180,6 +180,9 @@
     <ClInclude Include="DMRSlotRX.h" />
     <ClInclude Include="DMRSlotType.h" />
     <ClInclude Include="DMRTX.h" />
+    <ClInclude Include="DPMRDefines.h" />
+    <ClInclude Include="DPMRRX.h" />
+    <ClInclude Include="DPMRTX.h" />
     <ClInclude Include="DStarDefines.h" />
     <ClInclude Include="DStarRX.h" />
     <ClInclude Include="DStarTX.h" />
@@ -234,6 +237,8 @@
     <ClCompile Include="DMRSlotRX.cpp" />
     <ClCompile Include="DMRSlotType.cpp" />
     <ClCompile Include="DMRTX.cpp" />
+    <ClCompile Include="DPMRRX.cpp" />
+    <ClCompile Include="DPMRTX.cpp" />
     <ClCompile Include="DStarRX.cpp" />
     <ClCompile Include="DStarTX.cpp" />
     <ClCompile Include="FDUDC.cpp" />

@@ -40,6 +40,7 @@ enum class MMDVM_STATE : uint8_t {
   P25    = 4U,
   NXDN   = 5U,
   POCSAG = 6U,
+  DPMR   = 8U,
   FM     = 10U,
 
   // Dummy states start at 90
@@ -61,6 +62,8 @@ enum class MMDVM_STATE : uint8_t {
 #include "P25TX.h"
 #include "NXDNRX.h"
 #include "NXDNTX.h"
+#include "DPMRRX.h"
+#include "DPMRTX.h"
 #include "POCSAGTX.h"
 #include "CWIdTX.h"
 #include "Log.h"
@@ -88,6 +91,7 @@ extern bool m_dmrEnable;
 extern bool m_ysfEnable;
 extern bool m_p25Enable;
 extern bool m_nxdnEnable;
+extern bool m_dpmrEnable;
 extern bool m_pocsagEnable;
 extern bool m_fmEnable;
 
@@ -126,6 +130,11 @@ extern CP25TX p25TX;
 #if defined(MODE_NXDN)
 extern CNXDNRX nxdnRX;
 extern CNXDNTX nxdnTX;
+#endif
+
+#if defined(MODE_DPMR)
+extern CDPMRRX dpmrRX;
+extern CDPMRTX dpmrTX;
 #endif
 
 #if defined(MODE_POCSAG)

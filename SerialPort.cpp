@@ -63,6 +63,11 @@ const uint8_t MMDVM_P25_HDR      = 0x30U;
 const uint8_t MMDVM_P25_LDU      = 0x31U;
 const uint8_t MMDVM_P25_LOST     = 0x32U;
 
+const uint8_t MMDVM_DPMR_HEADER  = 0x35U;
+const uint8_t MMDVM_DPMR_DATA    = 0x36U;
+const uint8_t MMDVM_DPMR_LOST    = 0x37U;
+const uint8_t MMDVM_DPMR_EOT     = 0x38U;
+
 const uint8_t MMDVM_NXDN_DATA    = 0x40U;
 const uint8_t MMDVM_NXDN_LOST    = 0x41U;
 
@@ -246,7 +251,15 @@ void CSerialPort::getStatus()
 
   reply[15U] = 0U;
 
-  reply[16U] = 0x00U;
+#if defined(MODE_DPMR)
+  if (m_dpmrEnable)
+    reply[16U] = dpmrTX.getSpace();
+  else
+    reply[16U] = 0U;
+#else
+  reply[16U] = 0U;
+#endif
+
   reply[17U] = 0x00U;
   reply[18U] = 0x00U;
   reply[19U] = 0x00U;
@@ -283,6 +296,9 @@ void CSerialPort::getVersion()
 #endif
 #if defined(MODE_NXDN)
   reply[4U] |= 0x10U;
+#endif
+#if defined(MODE_DPMR)
+  reply[4U] |= 0x80U;
 #endif
 #if defined(MODE_FM)
   reply[4U] |= 0x40U;
@@ -365,6 +381,9 @@ uint8_t CSerialPort::setConfig(const uint8_t* data, uint16_t length)
 #if defined(MODE_NXDN)
   bool nxdnEnable   = (data[1U] & 0x10U) == 0x10U;
 #endif
+#if defined(MODE_DPMR)
+  bool dpmrEnable   = (data[1U] & 0x80U) == 0x80U;
+#endif
 #if defined(MODE_FM)
   bool fmEnable     = (data[1U] & 0x20U) == 0x20U;
 #endif
@@ -378,7 +397,7 @@ uint8_t CSerialPort::setConfig(const uint8_t* data, uint16_t length)
 
   MMDVM_STATE modemState = MMDVM_STATE(data[4U]);
 
-  if (modemState != MMDVM_STATE::IDLE && modemState != MMDVM_STATE::DSTAR && modemState != MMDVM_STATE::DMR && modemState != MMDVM_STATE::YSF && modemState != MMDVM_STATE::P25 && modemState != MMDVM_STATE::NXDN && modemState != MMDVM_STATE::POCSAG && modemState != MMDVM_STATE::FM)
+  if (modemState != MMDVM_STATE::IDLE && modemState != MMDVM_STATE::DSTAR && modemState != MMDVM_STATE::DMR && modemState != MMDVM_STATE::YSF && modemState != MMDVM_STATE::P25 && modemState != MMDVM_STATE::NXDN && modemState != MMDVM_STATE::DPMR && modemState != MMDVM_STATE::POCSAG && modemState != MMDVM_STATE::FM)
     return 4U;
 
 #if defined(MODE_DSTAR)
@@ -421,6 +440,14 @@ uint8_t CSerialPort::setConfig(const uint8_t* data, uint16_t length)
     return 4U;
 #endif
 
+#if defined(MODE_DPMR)
+  if (modemState == MMDVM_STATE::DPMR && !dpmrEnable)
+    return 4U;
+#else
+  if (modemState == MMDVM_STATE::DPMR)
+    return 4U;
+#endif
+
 #if defined(MODE_POCSAG)
   if (modemState == MMDVM_STATE::POCSAG && !pocsagEnable)
     return 4U;
@@ -447,6 +474,9 @@ uint8_t CSerialPort::setConfig(const uint8_t* data, uint16_t length)
 #endif
 #if defined(MODE_NXDN)
   uint8_t nxdnTXHang    = data[22U];
+#endif
+#if defined(MODE_DPMR)
+  uint8_t dpmrTXHang    = data[24U];
 #endif
 
 #if defined(MODE_DMR)
@@ -491,6 +521,11 @@ uint8_t CSerialPort::setConfig(const uint8_t* data, uint16_t length)
   m_nxdnEnable   = nxdnEnable;
   nxdnTX.setTXDelay(txDelay);
   nxdnTX.setParams(nxdnTXHang);
+#endif
+#if defined(MODE_DPMR)
+  m_dpmrEnable   = dpmrEnable;
+  dpmrTX.setTXDelay(txDelay);
+  dpmrTX.setParams(dpmrTXHang);
 #endif
 #if defined(MODE_POCSAG)
   m_pocsagEnable = pocsagEnable;
@@ -620,7 +655,7 @@ uint8_t CSerialPort::setMode(const uint8_t* data, uint16_t length)
   if (modemState == m_modemState)
     return 0U;
 
-  if (modemState != MMDVM_STATE::IDLE && modemState != MMDVM_STATE::DSTAR && modemState != MMDVM_STATE::DMR && modemState != MMDVM_STATE::YSF && modemState != MMDVM_STATE::P25 && modemState != MMDVM_STATE::NXDN && modemState != MMDVM_STATE::POCSAG && modemState != MMDVM_STATE::FM)
+  if (modemState != MMDVM_STATE::IDLE && modemState != MMDVM_STATE::DSTAR && modemState != MMDVM_STATE::DMR && modemState != MMDVM_STATE::YSF && modemState != MMDVM_STATE::P25 && modemState != MMDVM_STATE::NXDN && modemState != MMDVM_STATE::DPMR && modemState != MMDVM_STATE::POCSAG && modemState != MMDVM_STATE::FM)
     return 4U;
 
 #if defined(MODE_DSTAR)
@@ -663,6 +698,14 @@ uint8_t CSerialPort::setMode(const uint8_t* data, uint16_t length)
     return 4U;
 #endif
 
+#if defined(MODE_DPMR)
+  if (modemState == MMDVM_STATE::DPMR && !m_dpmrEnable)
+    return 4U;
+#else
+  if (modemState == MMDVM_STATE::DPMR)
+    return 4U;
+#endif
+
 #if defined(MODE_POCSAG)
   if (modemState == MMDVM_STATE::POCSAG && !m_pocsagEnable)
     return 4U;
@@ -702,6 +745,9 @@ void CSerialPort::setMode(MMDVM_STATE modemState)
     case MMDVM_STATE::NXDN:
       LogMessage("Mode set to NXDN");
       break;
+    case MMDVM_STATE::DPMR:
+      LogMessage("Mode set to dPMR");
+      break;
     case MMDVM_STATE::POCSAG:
       LogMessage("Mode set to POCSAG");
       break;
@@ -739,6 +785,11 @@ void CSerialPort::setMode(MMDVM_STATE modemState)
 #if defined(MODE_NXDN)
   if (modemState != MMDVM_STATE::NXDN)
     nxdnRX.reset();
+#endif
+
+#if defined(MODE_DPMR)
+  if (modemState != MMDVM_STATE::DPMR)
+    dpmrRX.reset();
 #endif
 
 #if defined(MODE_FM)
@@ -1096,6 +1147,50 @@ void CSerialPort::processMessage(uint8_t type, const uint8_t* buffer, uint16_t l
           setMode(MMDVM_STATE::NXDN);
       } else {
         LogWarning("Received invalid NXDN data, err=%u", err);
+        sendNAK(type, err);
+      }
+      break;
+#endif
+
+#if defined(MODE_DPMR)
+    case MMDVM_DPMR_HEADER:
+      if (m_dpmrEnable) {
+        if (m_modemState == MMDVM_STATE::IDLE || m_modemState == MMDVM_STATE::DPMR)
+          err = dpmrTX.writeHeader(buffer, length);
+      }
+      if (err == 0U) {
+        if (m_modemState == MMDVM_STATE::IDLE)
+          setMode(MMDVM_STATE::DPMR);
+      } else {
+        LogWarning("Received invalid dPMR header, err=%u", err);
+        sendNAK(type, err);
+      }
+      break;
+
+    case MMDVM_DPMR_DATA:
+      if (m_dpmrEnable) {
+        if (m_modemState == MMDVM_STATE::IDLE || m_modemState == MMDVM_STATE::DPMR)
+          err = dpmrTX.writeData(buffer, length);
+      }
+      if (err == 0U) {
+        if (m_modemState == MMDVM_STATE::IDLE)
+          setMode(MMDVM_STATE::DPMR);
+      } else {
+        LogWarning("Received invalid dPMR data, err=%u", err);
+        sendNAK(type, err);
+      }
+      break;
+
+    case MMDVM_DPMR_EOT:
+      if (m_dpmrEnable) {
+        if (m_modemState == MMDVM_STATE::IDLE || m_modemState == MMDVM_STATE::DPMR)
+          err = dpmrTX.writeEOT(buffer, length);
+      }
+      if (err == 0U) {
+        if (m_modemState == MMDVM_STATE::IDLE)
+          setMode(MMDVM_STATE::DPMR);
+      } else {
+        LogWarning("Received invalid dPMR EOT, err=%u", err);
         sendNAK(type, err);
       }
       break;
@@ -1477,6 +1572,106 @@ void CSerialPort::writeNXDNLost()
 
   if (m_trace)
       dump("Write NXDN Lost", reply, 3U);
+}
+#endif
+
+#if defined(MODE_DPMR)
+void CSerialPort::writeDPMRHeader(const uint8_t* data, uint8_t length)
+{
+  if (m_modemState != MMDVM_STATE::DPMR && m_modemState != MMDVM_STATE::IDLE)
+    return;
+
+  if (!m_dpmrEnable)
+    return;
+
+  uint8_t reply[130U];
+
+  reply[0U] = MMDVM_FRAME_START;
+  reply[1U] = 0U;
+  reply[2U] = MMDVM_DPMR_HEADER;
+
+  uint8_t count = 3U;
+  for (uint8_t i = 0U; i < length; i++, count++)
+    reply[count] = data[i];
+
+  reply[1U] = count;
+
+  m_socket.write(reply, count);
+  
+  if (m_trace)
+      dump("Write dPMR Header", reply, count);
+}
+
+void CSerialPort::writeDPMRData(const uint8_t* data, uint8_t length)
+{
+  if (m_modemState != MMDVM_STATE::DPMR && m_modemState != MMDVM_STATE::IDLE)
+    return;
+
+  if (!m_dpmrEnable)
+    return;
+
+  uint8_t reply[130U];
+
+  reply[0U] = MMDVM_FRAME_START;
+  reply[1U] = 0U;
+  reply[2U] = MMDVM_DPMR_DATA;
+
+  uint8_t count = 3U;
+  for (uint8_t i = 0U; i < length; i++, count++)
+    reply[count] = data[i];
+
+  reply[1U] = count;
+
+  m_socket.write(reply, count);
+
+  if (m_trace)
+      dump("Write dPMR Data", reply, count);
+}
+
+void CSerialPort::writeDPMREOT(const uint8_t* data, uint8_t length)
+{
+  if (m_modemState != MMDVM_STATE::DPMR && m_modemState != MMDVM_STATE::IDLE)
+    return;
+
+  if (!m_dpmrEnable)
+    return;
+
+  uint8_t reply[130U];
+
+  reply[0U] = MMDVM_FRAME_START;
+  reply[1U] = 0U;
+  reply[2U] = MMDVM_DPMR_EOT;
+
+  uint8_t count = 3U;
+  for (uint8_t i = 0U; i < length; i++, count++)
+    reply[count] = data[i];
+
+  reply[1U] = count;
+
+  m_socket.write(reply, count);
+
+  if (m_trace)
+      dump("Write dPMR EOT", reply, count);
+}
+
+void CSerialPort::writeDPMRLost()
+{
+  if (m_modemState != MMDVM_STATE::DPMR && m_modemState != MMDVM_STATE::IDLE)
+    return;
+
+  if (!m_dpmrEnable)
+    return;
+
+  uint8_t reply[3U];
+
+  reply[0U] = MMDVM_FRAME_START;
+  reply[1U] = 3U;
+  reply[2U] = MMDVM_DPMR_LOST;
+
+  m_socket.write(reply, 3);
+
+  if (m_trace)
+      dump("Write dPMR Lost", reply, 3U);
 }
 #endif
 

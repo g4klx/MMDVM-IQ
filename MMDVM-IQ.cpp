@@ -43,6 +43,7 @@ bool m_dmrEnable    = true;
 bool m_ysfEnable    = true;
 bool m_p25Enable    = true;
 bool m_nxdnEnable   = true;
+bool m_dpmrEnable   = true;
 bool m_pocsagEnable = true;
 bool m_fmEnable     = true;
 
@@ -78,6 +79,11 @@ CP25TX p25TX;
 #if defined(MODE_NXDN)
 CNXDNRX nxdnRX;
 CNXDNTX nxdnTX;
+#endif
+
+#if defined(MODE_DPMR)
+CDPMRRX dpmrRX;
+CDPMRTX dpmrTX;
 #endif
 
 #if defined(MODE_POCSAG)
@@ -316,6 +322,11 @@ int CMMDVMIQ::run()
 #if defined(MODE_NXDN)
         if (m_nxdnEnable && m_modemState == MMDVM_STATE::NXDN)
            nxdnTX.process();
+#endif
+
+#if defined(MODE_DPMR)
+		if (m_dpmrEnable && m_modemState == MMDVM_STATE::DPMR)
+			dpmrTX.process();
 #endif
 
 #if defined(MODE_POCSAG)

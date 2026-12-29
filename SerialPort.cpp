@@ -509,7 +509,8 @@ uint8_t CSerialPort::setFMParams1(const uint8_t* data, uint16_t length)
 {
   assert(data != nullptr);
 
-  if (length < 8U)
+  // The callsign has to fit into its buffer
+  if ((length < 8U) || (length > (7U + 49U)))
     return 4U;
 
   uint8_t  speed     = data[0U];;
@@ -536,7 +537,8 @@ uint8_t CSerialPort::setFMParams2(const uint8_t* data, uint16_t length)
 {
   assert(data != nullptr);
 
-  if (length < 6U)
+  // The ack has to fit into its buffer
+  if ((length < 6U) || (length > (5U + 49U)))
     return 4U;
 
   uint8_t  speed     = data[0U];
@@ -590,7 +592,8 @@ uint8_t CSerialPort::setFMParams4(const uint8_t* data, uint16_t length)
 {
   assert(data != nullptr);
 
-  if (length < 4U)
+  // The ack has to fit into its buffer
+  if ((length < 4U) || (length > (4U + 49U)))
     return 4U;
 
   uint8_t  audioBoost = data[0U];

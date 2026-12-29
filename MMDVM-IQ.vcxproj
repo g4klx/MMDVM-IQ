@@ -185,6 +185,7 @@
     <ClInclude Include="DStarTX.h" />
     <ClInclude Include="FDUDC.h" />
     <ClInclude Include="FM.h" />
+    <ClInclude Include="FMBandpass.h" />
     <ClInclude Include="FMBlanking.h" />
     <ClInclude Include="FMCTCSSRX.h" />
     <ClInclude Include="FMCTCSSTX.h" />
@@ -238,6 +239,7 @@
     <ClCompile Include="DStarTX.cpp" />
     <ClCompile Include="FDUDC.cpp" />
     <ClCompile Include="FM.cpp" />
+    <ClCompile Include="FMBandpass.cpp" />
     <ClCompile Include="FMBlanking.cpp" />
     <ClCompile Include="FMCTCSSRX.cpp" />
     <ClCompile Include="FMCTCSSTX.cpp" />

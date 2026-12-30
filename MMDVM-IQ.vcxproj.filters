@@ -185,6 +185,12 @@
     <ClInclude Include="DPMRTX.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="FMBandpass.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+   <ClInclude Include="MQTTConnection.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CWIdTX.cpp">
@@ -314,6 +320,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="DPMRTX.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FMBandpass.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MQTTConnection.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

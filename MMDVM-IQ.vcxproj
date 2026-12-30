@@ -188,6 +188,7 @@
     <ClInclude Include="DStarTX.h" />
     <ClInclude Include="FDUDC.h" />
     <ClInclude Include="FM.h" />
+    <ClInclude Include="FMBandpass.h" />
     <ClInclude Include="FMBlanking.h" />
     <ClInclude Include="FMCTCSSRX.h" />
     <ClInclude Include="FMCTCSSTX.h" />
@@ -204,6 +205,7 @@
     <ClInclude Include="IO.h" />
     <ClInclude Include="Log.h" />
     <ClInclude Include="MMDVM-IQ.h" />
+    <ClInclude Include="MQTTConnection.h" />
     <ClInclude Include="NXDNDefines.h" />
     <ClInclude Include="NXDNRX.h" />
     <ClInclude Include="NXDNTX.h" />
@@ -243,6 +245,7 @@
     <ClCompile Include="DStarTX.cpp" />
     <ClCompile Include="FDUDC.cpp" />
     <ClCompile Include="FM.cpp" />
+    <ClCompile Include="FMBandpass.cpp" />
     <ClCompile Include="FMBlanking.cpp" />
     <ClCompile Include="FMCTCSSRX.cpp" />
     <ClCompile Include="FMCTCSSTX.cpp" />
@@ -255,6 +258,7 @@
     <ClCompile Include="IO.cpp" />
     <ClCompile Include="Log.cpp" />
     <ClCompile Include="MMDVM-IQ.cpp" />
+    <ClCompile Include="MQTTConnection.cpp" />
     <ClCompile Include="NXDNRX.cpp" />
     <ClCompile Include="NXDNTX.cpp" />
     <ClCompile Include="P25RX.cpp" />
